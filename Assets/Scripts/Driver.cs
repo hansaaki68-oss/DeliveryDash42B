@@ -11,6 +11,17 @@ public class Driver : MonoBehaviour
     [SerializeField] float regularSpeed = 5f;
     [SerializeField] TMP_Text boostText;
 
+    // Links the Health and Score UI text objects so we can display them on screen during gameplay
+    [SerializeField] TMP_Text healthText;
+    [SerializeField] TMP_Text scoreText;
+
+    // This store the player health(5) and score(0)
+    int health = 5;
+    int score = 0;
+
+    // Stores the car's SpriteRenderer so we can change the car's color when it takes damage
+    SpriteRenderer colorChanger;
+
     void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.CompareTag("Boost"))
@@ -25,16 +36,65 @@ public class Driver : MonoBehaviour
         }
     }
 
+    // Reduces the player's health when colliding with an obstacle and stops health from going below 0
+    void TakeDamage(int amount)
+    {
+        health -= amount;
+
+        if (health < 0)
+        {
+            health = 0;
+
+        }
+        // This Updates the health text on screen to show how much health is left after a collision
+        healthText.text = "HEALTH: " + health;
+
+        // Every damage taken the car change color to red.
+        colorChanger.color = Color.red;
+
+        // Waits 0.3 seconds, then calls SetColorBack to return the car to its normal color (White)
+        Invoke(nameof(SetColorBack), 0.3f);
+    }
+
+    // This set to the orginal color.
+    void SetColorBack()
+    {
+        colorChanger.color = Color.white;
+    }
+
+
+
+    // Public method called from Collision.cs to increase points each time the driver delivers a package to a customer
+    public void AddScores(int points)
+    {
+        score += points;
+        // Updates the UI text on screen to show the player's current score
+        scoreText.text = "SCORE: " + score;
+    }
+
     void OnCollisionEnter2D(Collision2D collision)
     {
         moveSpeed = regularSpeed;
         boostText.gameObject.SetActive(false);
+        // Deducts 1 health point when the car collides with an obstacle
+        TakeDamage(1);
+
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         boostText.gameObject.SetActive(false);
+        
+        // Sets Health and Score UI text to active so they appear on screen when the game starts
+        healthText.gameObject.SetActive(true);
+        healthText.text = "HEALTH: " + health;
+        scoreText.gameObject.SetActive(true);
+        scoreText.text = "SCORE: " + score;
+
+        // Connects colorChanger to the car's SpriteRenderer component when the game starts
+        colorChanger = GetComponentInChildren<SpriteRenderer>();
+
     }
 
     // Update is called once per frame
