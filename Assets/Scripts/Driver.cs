@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
 using System.Security.Cryptography;
+using UnityEngine.SceneManagement;
 
 public class Driver : MonoBehaviour
 {
@@ -41,9 +42,10 @@ public class Driver : MonoBehaviour
     {
         health -= amount;
 
-        if (health < 0)
+        if (health <= 0)
         {
             health = 0;
+            Invoke(nameof(LoadGameOver), 2f);
 
         }
         // This Updates the health text on screen to show how much health is left after a collision
@@ -54,6 +56,11 @@ public class Driver : MonoBehaviour
 
         // Waits 0.3 seconds, then calls SetColorBack to return the car to its normal color (White)
         Invoke(nameof(SetColorBack), 0.3f);
+    }
+
+    void LoadGameOver()
+    {
+        SceneManager.LoadScene("GameOver");
     }
 
     // This set to the orginal color.
