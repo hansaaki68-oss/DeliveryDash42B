@@ -1,8 +1,10 @@
 using UnityEngine;
+using System.Collections; 
 using UnityEngine.InputSystem;
 using TMPro;
 using System.Security.Cryptography;
 using UnityEngine.SceneManagement;
+
 
 public class Driver : MonoBehaviour
 {
@@ -16,9 +18,13 @@ public class Driver : MonoBehaviour
     [SerializeField] TMP_Text healthText;
     [SerializeField] TMP_Text scoreText;
 
+    [SerializeField] float boosDuration = 4f;
     // This store the player health(5) and score(0)
     int health = 5;
     int score = 0;
+
+    // Protects the player for 1 second after taking damage so health does not drop multiple times from a single crash
+    // bool isVunerbale = true;
 
     // Stores the car's SpriteRenderer so we can change the car's color when it takes damage
     SpriteRenderer colorChanger;
@@ -29,8 +35,9 @@ public class Driver : MonoBehaviour
         {
             if (moveSpeed != boostSpeed)
             {
-                moveSpeed = boostSpeed;                
-                boostText.gameObject.SetActive(true);
+                // moveSpeed = boostSpeed;                
+                // boostText.gameObject.SetActive(true);
+                StartCoroutine(BoostTimer());
                 Destroy(collision.gameObject);
             }
             
@@ -40,7 +47,14 @@ public class Driver : MonoBehaviour
     // Reduces the player's health when colliding with an obstacle and stops health from going below 0
     void TakeDamage(int amount)
     {
+        // if (!isVunerbale)
+        // {
+            // return;
+        // }
+
+        // StartCoroutine(DamageColdown());
         health -= amount;
+
 
         if (health <= 0)
         {
@@ -69,7 +83,17 @@ public class Driver : MonoBehaviour
         colorChanger.color = Color.white;
     }
 
+    IEnumerator BoostTimer()
+    {
+        moveSpeed = boostSpeed;
+        boostText.gameObject.SetActive(true);
+        yield return new WaitForSeconds(boosDuration);
+        moveSpeed = regularSpeed;
+        boostText.gameObject.SetActive(false);
 
+    }
+
+    
 
     // Public method called from Collision.cs to increase points each time the driver delivers a package to a customer
     public void AddScores(int points)
