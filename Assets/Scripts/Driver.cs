@@ -24,7 +24,7 @@ public class Driver : MonoBehaviour
     int score = 0;
 
     // Protects the player for 1 second after taking damage so health does not drop multiple times from a single crash
-    
+    bool isVunerbale = true;
 
     // Stores the car's SpriteRenderer so we can change the car's color when it takes damage
     SpriteRenderer colorChanger;
@@ -47,6 +47,12 @@ public class Driver : MonoBehaviour
     // Reduces the player's health when colliding with an obstacle and stops health from going below 0
     void TakeDamage(int amount)
     {
+        if (!isVunerbale)
+        {
+            return;
+        }
+        
+        StartCoroutine(DamageColdown());
         
         health -= amount;
 
@@ -87,6 +93,16 @@ public class Driver : MonoBehaviour
         boostText.gameObject.SetActive(false);
 
     }
+
+    IEnumerator DamageColdown()
+    {
+        isVunerbale = false;
+        yield return new WaitForSeconds(1f);
+        isVunerbale = true;
+    }
+
+
+    
 
     
 
